@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settling velocity calculator</title>
+<meta name="claude:search" content="An engineering calculator for the four types of settling in water and wastewater treatment: discrete, flocculent, hindered and compression. Type particle or column test data and read the settling velocity, removal, solids flux and tank area, with live graphs, a drawing of the settling column and the working. Teal and sand colours. Also called a clarifier, sedimentation or thickener design tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0b181c);--ink:light-dark(#11252b,#e6f0f1);--soft:light-dark(#4b626a,#a3b9be);--line:light-dark(#d5dfe1,#294047);
+--band:light-dark(#0d5565,#0a333d);--on:#fff;--on2:#cfe6ea;--cell:light-dark(#fbeec9,#3b321c);--cellline:light-dark(#cdb67a,#7d6b3c);
+--water:light-dark(#137287,#4fb3c8);--hot:light-dark(#c93f17,#ff8259);--mud:light-dark(#85562c,#cf9d6c);--wash:light-dark(#dcf0f3,#123640);--pick:light-dark(#fde3d9,#4a2417)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.big b{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:700}h2{font-size:28px;font-weight:700}h3{font-size:19px;font-weight:600}
+p{margin:0;max-width:68ch}
+.w{padding-inline:max(16px,calc((100% - 1200px)/2))}
+.band{background:var(--band);color:var(--on);padding-block:26px 34px}
+header p{color:var(--on2);margin-top:8px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:22px}
+nav a{color:var(--on);text-decoration:none;padding:10px 14px;min-height:44px;border-bottom:3px solid #ffffff40;line-height:1.2}
+nav a b{display:block;font-weight:600;font-size:18px}nav a span{color:var(--on2);font-size:14px}
+nav a:hover{background:#ffffff14}nav a[aria-current]{background:var(--bg);color:var(--ink);border-color:var(--bg)}nav a[aria-current] span{color:var(--soft)}
+.top{display:grid;grid-template-columns:300px 230px minmax(0,1fr);gap:20px 34px;margin-top:26px;align-items:start}
+.pic svg{display:block;width:100%;height:auto}
+.f{display:grid;gap:9px}.f label{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px;align-items:center;line-height:1.2}
+.f label i{font-style:normal;font-size:14px;opacity:.8}.f label.wide{grid-template-columns:1fr;gap:4px}
+input,select{font:500 16px Barlow,Arial,sans-serif;color:var(--ink);background:var(--cell);border:1px solid var(--cellline);border-radius:3px;height:44px;padding:0 10px;width:100%}
+input::placeholder{color:var(--soft);font-weight:400}
+:is(input,select,button,a):focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+.big{display:grid;gap:14px}.big div span{display:block}.big b{font-size:clamp(38px,4.6vw,54px);font-weight:700;font-variant-numeric:tabular-nums}.big small{font-size:18px;margin-left:6px}
+dl{margin:18px 0 0;display:grid}dl div{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid var(--rule,var(--line))}dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.band dl{--rule:#ffffff33}
+.msg{margin-top:14px;padding:10px 12px;border-radius:3px;background:var(--pick);color:light-dark(#7c220a,#ffc9b6)}.msg:empty{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
+button{font:500 16px Barlow,Arial,sans-serif;min-height:44px;padding:0 14px;border-radius:3px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}button:hover{background:#8aa9b133}button:disabled{opacity:.45;cursor:default}
+.tools p{font-size:14px;color:var(--on2);flex:1 1 220px}
+section{padding-block:34px}section+section{border-top:1px solid var(--line)}
+section>p{color:var(--soft);margin-top:6px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 40px;margin-top:20px}
+.side{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px 44px;margin-top:20px;align-items:start}
+.three{grid-template-columns:300px minmax(0,340px) minmax(0,1fr)}.three dl{margin-top:0}
+.plot{position:relative}.plot svg{display:block;width:100%;height:360px;margin-top:8px;touch-action:pan-y}.plot>p{color:var(--soft);font-size:15px;margin-top:4px}
+sub{font-size:.72em;line-height:0}
+svg text{font:14px Barlow,Arial,sans-serif;fill:var(--ink)}svg .t{fill:var(--soft)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.3;padding:6px 9px;border-radius:3px;white-space:pre-line;max-width:210px;display:none;z-index:2}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{font-weight:600;text-align:left;line-height:1.2;vertical-align:bottom}th,td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+.num td:not(.l),.num th:not(.l){text-align:right}tr.on{background:var(--pick)}
+.edit td,.edit th{border:0;padding:0 4px 4px 0}.edit th{padding-bottom:6px;font-size:15px}.edit input{min-width:62px}.edit td:has(.x){width:44px}.edit .x{border:0;padding:0;width:40px;font-size:20px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.eq{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}.eq li{padding-left:14px;border-left:0}
+.eq b{font-weight:600}
+.about{background:var(--wash)}.about a{color:var(--water)}
+footer{padding-block:22px 34px;color:var(--soft);font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr}.pic{grid-column:1;grid-row:2;width:min(230px,100%);justify-self:center}.top>:last-child{grid-column:2;grid-row:1/3}.side{grid-template-columns:minmax(0,1fr) }.side>.f,.side>div:first-child{max-width:420px}}
+@media(max-width:1000px) and (min-width:641px){.three{grid-template-columns:repeat(2,minmax(0,1fr))}.three>div:last-child{grid-column:1/-1}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}.top>*,.top>:last-child{grid-column:1;grid-row:auto}.pic{order:3;margin:auto}nav{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.plot svg{height:320px}}
+.side .plot svg{height:470px}
+@media(max-width:1000px){.side .plot svg{height:360px}}
+</style>
+</head>
+<body>
+<div class="band w">
+<header><h1>Settling velocity calculator</h1><p>Settling velocity, solids removal and tank area for the four types of settling in water and wastewater treatment.</p></header>
+<nav id="nav" aria-label="Type of settling"></nav>
+<div class="top"><div class="f" id="form"></div><div class="pic" id="pic"></div><div><div id="ans" aria-live="polite"></div><div class="msg" id="msg" role="status"></div></div></div>
+<div class="tools"><button id="ex1">Example 1</button><button id="ex2">Example 2</button><button id="book">Book example</button><button id="clear">Clear</button><button id="undo" disabled>Undo</button><button id="copy">Copy results</button><p id="src"></p></div>
+</div>
+<main id="main" class="w"></main>
+<div class="about w"><section><h2>Checked against textbook examples</h2><p>Each row is worked out by this page now. Choose Book example under a type to load the same numbers.</p>
+<div class="scroll" style="margin-top:14px"><table id="checks"><thead><tr><th>Example</th><th>Book</th><th>This page</th><th>Why they differ</th></tr></thead><tbody></tbody></table></div>
+</section></div>
+<footer class="w"><p>For learning and first sizing. A real design also needs pilot tests, safety factors and local codes.</p>
+<p style="margin-top:8px">Sources: H. S. Peavy, D. R. Rowe and G. Tchobanoglous, Environmental Engineering; Metcalf &amp; Eddy, Wastewater Engineering, 4th ed. Water density and viscosity by temperature: Metcalf &amp; Eddy, Table C-1.</p></footer>
+<script>
+// Settling calculations. Pure functions: numbers in, numbers out. null means "cannot be found from this data".
+const S = (() => {
+  const g = 9.81;
+  // Temperature C, density kg/m3, viscosity 10^-3 N.s/m2
+  const WATER = [[0,999.8,1.781],[5,1000,1.518],[10,999.7,1.307],[15,999.1,1.139],[20,998.2,1.002],[25,997,.89],[30,995.7,.798],[40,992.2,.653],[50,988,.547],[60,983.2,.466],[70,977.8,.404],[80,971.8,.354],[90,965.3,.315],[100,958.4,.282]];
+  const LEVELS = [10,20,30,40,50,60,70,80,90];
+  const ok = (...a) => a.every(x => Number.isFinite(x));
+  const pos = (...a) => a.every(x => Number.isFinite(x) && x > 0);
+  const rising = a => a.every((x, i) => !i || x > a[i-1]);
+  const falling = a => a.every((x, i) => !i || x <= a[i-1]);
+
+  // Straight-line reading from points sorted by x. null outside the points.
+  function at(p, x) {
+    for (let i = 1; i < p.length; i++) {
+      const [x0,y0] = p[i-1], [x1,y1] = p[i];
+      if (x >= x0 && x <= x1) return x1 === x0 ? y1 : y0 + (y1-y0)*(x-x0)/(x1-x0);
+    }
+    return null;
+  }
+  const water = T => ({rho: at(WATER.map(w => [w[0],w[1]]), T), mu: at(WATER.map(w => [w[0],w[2]]), T)/1000});
+  const cdOf = Re => Re < 1 ? 24/Re : Re <= 1e4 ? 24/Re + 3/Math.sqrt(Re) + .34 : .4;
+
+  // Type 1, one particle. d in mm.
+  function particle({T, d, sg, phi}) {
+    if (!ok(T) || T < 0 || T > 100) return {err: 'Enter a water temperature from 0 to 100 °C.'};
+    if (!pos(d)) return {err: 'Enter the particle diameter in mm.'};
+    if (!pos(sg)) return {err: 'Enter the specific gravity.'};
+    if (!pos(phi) || phi > 1) return {err: 'The shape factor must be above 0 and not above 1.'};
+    const {rho, mu} = water(T), dm = d/1000, rp = sg*1000;
+    if (rp <= rho) return {err: 'This particle is not heavier than water, so it will not settle.'};
+    const vs = g*(rp-rho)*dm*dm/(18*mu), k = 4/3*g*(rp-rho)*dm/rho, re = v => phi*v*rho*dm/mu;
+    const rounds = [{v: vs, Re: re(vs), CD: null}];
+    let v = phi*vs, flow = 'Laminar', CD;
+    if (re(vs) >= 1) {
+      flow = 'Transition'; v = vs;
+      for (let i = 0; i < 300; i++) {
+        const R = re(v); CD = 24/R + 3/Math.sqrt(R) + .34;
+        const n = Math.sqrt(k/CD), done = Math.abs(n-v) < 1e-12*n;
+        rounds[rounds.length-1].CD = CD; v = n;
+        if (done) break;
+        rounds.push({v, Re: re(v), CD: null});
+      }
+      if (re(v) > 1e4) { flow = 'Turbulent'; CD = .4; v = Math.sqrt(k/CD); }
+      else CD = 24/re(v) + 3/Math.sqrt(re(v)) + .34;
+    } else CD = 24/re(v);
+    return {vs, v, Re: re(v), CD, flow, rho, mu, rounds};
+  }
+  // Point on a specific-gravity line at a given Re: diameter mm, velocity mm/s
+  function linePoint(Re, {rho, mu, sg, phi}, CD = cdOf(Re)) {
+    const k = 4/3*g*(sg*1000-rho)/rho, d = Math.cbrt(Re*Re*mu*mu*CD/(phi*phi*rho*rho*k));
+    return [d*1000, Re*mu/(phi*rho*d)*1000];
+  }
+
+  // Type 1, column test. rows [min, mg/L], v0 in m/d
+  function column({Z, C0, v0, Q, want, rows}) {
+    if (!pos(Z, C0, v0)) return {err: 'Enter the column depth, starting concentration and loading rate.'};
+    if (rows.length < 2 || rows.some(r => !pos(r[0]) || !ok(r[1]) || r[1] < 0)) return {err: 'Fill in at least two readings, with no empty cells.'};
+    if (!rising(rows.map(r => r[0]))) return {err: 'Times must increase down the table.'};
+    if (!falling([C0, ...rows.map(r => r[1])])) return {err: 'Concentration must not go up with time.'};
+    const p = [[0,0], ...rows.map(([t,C]) => [Z/t*1440, C/C0]).reverse()], vmax = p[p.length-1][0];
+    const removal = v => {
+      const X = at(p, v); if (X === null) return null;
+      const q = [...p.filter(a => a[0] < v), [v, X]];
+      let I = 0; for (let i = 1; i < q.length; i++) I += (q[i][0]+q[i-1][0])/2*(q[i][1]-q[i-1][1]);
+      return (1 - X + I/v)*100;
+    };
+    let vWant = null, why = '';
+    if (pos(want)) {
+      if (want >= 100) why = 'Not reachable';
+      else if (removal(vmax) > want) why = 'Outside test';
+      else { let a = vmax*1e-9, b = vmax; for (let i = 0; i < 200; i++) { const m = (a+b)/2; removal(m) > want ? a = m : b = m; } vWant = (a+b)/2; }
+    }
+    const R = removal(v0);
+    return {p, vmax, X0: at(p, v0), R, area: pos(Q) ? Q/v0 : null, vWant, why, removal,
+      warn: R === null ? 'The loading rate is faster than the fastest reading. Add an earlier sample.' : ''};
+  }
+
+  // Type 2, iso-removal lines. depths m, times min, C[depth][time] mg/L
+  function floc({C0, H, t, want, depths, times, C}) {
+    if (!pos(C0, H, t)) return {err: 'Enter the starting concentration, basin depth and detention time.'};
+    if (depths.length < 2 || times.length < 2 || !pos(...depths, ...times) || C.some(r => r.some(c => !ok(c) || c < 0))) return {err: 'Fill in every cell of the test table, with at least two depths and two times.'};
+    if (!rising(times) || !rising(depths)) return {err: 'Times must increase to the right and depths must increase downwards.'};
+    let smooth = false;
+    const R = C.map(r => { let m = -Infinity; return r.map(c => { const x = (1-c/C0)*100; if (x < m) smooth = true; return m = Math.max(m, x); }); });
+    for (let j = 0; j < times.length; j++) for (let i = 1; i < R.length; i++) if (R[i][j] > R[i-1][j]) { smooth = true; R[i][j] = R[i-1][j]; }
+    const row = i => [[0,0], ...times.map((x, j) => [x, R[i][j]])];
+    const timeAt = (L, i) => { const p = row(i); for (let j = 1; j < p.length; j++) if (p[j][1] >= L) return p[j-1][0] + (p[j][0]-p[j-1][0])*(L-p[j-1][1])/(p[j][1]-p[j-1][1]); return null; };
+    const lines = LEVELS.map(L => ({L, t: depths.map((_, i) => timeAt(L, i))}));
+    if (H > depths[depths.length-1]) return {err: 'The basin is deeper than the column test. Test at that depth first.'};
+    const profile = x => [[0,100], ...depths.map((d, i) => [d, at(row(i), x)])];
+    // Depth of an iso-removal line at time x. null if the line is below the deepest sample.
+    const depthAt = (L, x) => { const p = profile(x); for (let i = 1; i < p.length; i++) if (p[i][1] <= L) return p[i-1][0] + (p[i][0]-p[i-1][0])*(p[i-1][1]-L)/(p[i-1][1]-p[i][1]); return null; };
+    const mean = times.map(x => { const p = profile(x), q = [...p.filter(a => a[0] < H), [H, at(p, H)]]; let A = 0; for (let i = 1; i < q.length; i++) A += (q[i][1]+q[i-1][1])/2*(q[i][0]-q[i-1][0]); return [x, A/H]; });
+    let tWant = null, why = '';
+    if (pos(want)) {
+      if (want > mean[mean.length-1][1]) why = 'Not reached';
+      else if (want < mean[0][1]) why = 'Before 1st sample';
+      else for (let i = 1; i < mean.length; i++) if (want <= mean[i][1]) { const [a,b] = [mean[i-1], mean[i]]; tWant = b[1] === a[1] ? a[0] : a[0]+(b[0]-a[0])*(want-a[1])/(b[1]-a[1]); break; }
+    }
+    const out = {R, depthAt, lines, mean, tWant, why, smooth, v0: H/t*60, orWant: tWant ? H/tWant*1440 : null};
+    if (t > times[times.length-1]) return {...out, X0: null, total: null, steps: [], warn: 'The detention time is longer than the test, so the removal cannot be read.'};
+    const p = profile(t), X0 = at(p, H), steps = [];
+    let L0 = X0, h0 = H, total = X0;
+    for (const L of [...LEVELS.filter(x => x > X0), 100]) {
+      const h = L < 100 ? depthAt(L, t) : 0;
+      const part = (L-L0)*(h+h0)/2/H; total += part;
+      steps.push({from: L0, to: L, h, mean: (h+h0)/2, part}); L0 = L; h0 = h;
+    }
+    return {...out, X0, total, steps, warn: smooth ? 'Some readings go against the trend and were smoothed. Check the table.' : ''};
+  }
+  function tank({Q, OR, H, LW, n, weir = 6}) {
+    if (!pos(Q, OR, H, LW, n)) return {err: 'Enter the flow, overflow rate, depth, shape and number of tanks.'};
+    const q = Q/n, A = q/OR, W = Math.sqrt(A/LW), L = W*LW;
+    return {A, W, L, t: A*H/q*24, vh: q/24/(W*H), weirW: q/24/W, weirL: q/24/weir, D: Math.sqrt(4*A/Math.PI)};
+  }
+
+  // Type 3, solids flux. rows [mg/L, m/h]
+  function flux({Q, X0, Xu, rows}) {
+    if (!pos(Q, X0, Xu)) return {err: 'Enter the flow, the solids entering and the underflow concentration.'};
+    if (Xu <= X0) return {err: 'The underflow must be thicker than the solids entering.'};
+    if (rows.length < 3 || rows.some(r => !pos(r[0], r[1]))) return {err: 'Fill in at least three readings, with no empty cells.'};
+    if (!rising(rows.map(r => r[0]))) return {err: 'Concentrations must increase down the table.'};
+    const v0 = at(rows, X0), last = rows[rows.length-1][0];
+    if (v0 === null) return {err: 'The solids entering are outside the tested concentrations. Add a test at that value.'};
+    const limit = U => {
+      if (U <= X0) return null;
+      const steps = [[X0, v0], ...rows.filter(r => r[0] > X0 && r[0] < U)].map(([X, v]) => ({X, v, G: X/1000*v, GL: X/1000*v*U/(U-X)}));
+      return {steps, ...steps.reduce((a, b) => b.GL < a.GL ? b : a)};
+    };
+    const m = limit(Xu), GL = m.GL, load = Q*X0/1000/24, At = load/GL, Ac = Q/24/v0, A = Math.max(At, Ac);
+    return {v0, GL, XL: m.X, vL: m.v, GX: m.G, steps: m.steps, load, At, Ac, A, D: Math.sqrt(4*A/Math.PI), vu: GL/Xu*1000, OR: Q/A,
+      rule: At >= Ac ? 'Thickening' : 'Clarification', limit,
+      warn: m.X >= last ? 'The limit falls on your thickest sample. Test thicker sludge to be sure.' : ''};
+  }
+
+  // Type 4, batch settling curve. rows [min, m]
+  function compress({C0, H0, Cu, Q, Hf, tz, tc, rows}) {
+    if (!pos(C0, H0, Cu, Q)) return {err: 'Enter the concentrations, starting height and flow.'};
+    if (Cu <= C0) return {err: 'The underflow must be thicker than the starting concentration.'};
+    if (rows.length < 5 || rows.some(r => !pos(r[0], r[1]))) return {err: 'Fill in at least five readings, with no empty cells.'};
+    if (!rising(rows.map(r => r[0]))) return {err: 'Times must increase down the table.'};
+    if (!falling([H0, ...rows.map(r => r[1])])) return {err: 'The sludge height must not go up. Check the readings.'};
+    const p = [[0,H0], ...rows], z = p.filter(r => r[0] <= (pos(tz) ? tz : rows[2][0]));
+    const bad = {err: 'Two or more readings are needed after compression starts. Add later readings, or type the times yourself.'};
+    if (z.length < 2) return bad;
+    const tm = z.reduce((a, r) => a+r[0], 0)/z.length, hm = z.reduce((a, r) => a+r[1], 0)/z.length;
+    const s1 = z.reduce((a, r) => a+(r[0]-tm)*(r[1]-hm), 0)/z.reduce((a, r) => a+(r[0]-tm)**2, 0), b1 = hm-s1*tm;
+    const [a, b] = p.slice(-2), s2 = (b[1]-a[1])/(b[0]-a[0]), b2 = b[1]-s2*b[0];
+    const t2 = pos(tc) ? tc : (b2-b1)/(s1-s2), H2 = at(p, t2), HL = b[1];
+    if (!(t2 > 0) || H2 === null) return bad;
+    const after = rows.filter(r => r[0] > t2);
+    if (after.length < 2) return bad;
+    const HM = at(p, (t2+b[0])/2), Hinf = pos(Hf) ? Hf : (H2*HL-HM*HM)/(H2+HL-2*HM);
+    if (!(Hinf > 0) || Hinf >= HL) return {err: pos(Hf) ? 'The final height must be below the last reading.' : 'The final height cannot be estimated from these readings. Type the height after 24 hours.'};
+    let sxy = 0, sxx = 0;
+    for (const [t, H] of after) { sxy += (t-t2)*Math.log((H-Hinf)/(H2-Hinf)); sxx += (t-t2)**2; }
+    const i = -sxy/sxx, vz = -s1*60, v2 = i*(H2-Hinf)*60, Hu = C0*H0/Cu, Cmax = C0*H0/Hinf;
+    const timeOf = H => { for (let j = 1; j < p.length; j++) if (p[j][1] <= H) return p[j-1][1] === p[j][1] ? p[j][0] : p[j-1][0]+(p[j][0]-p[j-1][0])*(p[j-1][1]-H)/(p[j-1][1]-p[j][1]); return null; };
+    const curve = t => Hinf+(H2-Hinf)*Math.exp(-i*(t-t2)), out = {vz, t2, H2, Hinf, i, v2, Hu, Cmax, s1, b1, p, curve, timeOf};
+    if (Hu <= Hinf) return {...out, warn: 'This sludge cannot reach that underflow concentration. The thickest value is shown in the results.', stop: true};
+    const tu = Hu < H2 ? t2+(H2-Hu)/(i*(H2-Hinf)) : timeOf(Hu), tC = Hu < H2 ? t2+Math.log((H2-Hinf)/(Hu-Hinf))/i : tu;
+    const At = Q*tu/1440/H0, Ac = Q/24*(H0-Hu)/H0/vz, A = Math.max(At, Ac);
+    return {...out, tu, tC, At, Ac, A, D: Math.sqrt(4*A/Math.PI), load: Q*C0/1000/A, rule: At >= Ac ? 'Thickening' : 'Clarification', vHu: i*(Hu-Hinf)*60};
+  }
+  return {g, WATER, LEVELS, water, cdOf, at, particle, linePoint, column, floc, tank, flux, compress};
+})();
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'settling-calculator-1';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = s => { s = String(s ?? '').trim().replace(/^(\d{1,3})((?:,\d{3})+)(?=\.|$)/, m => m.replace(/,/g, '')); return s === '' ? NaN : Number(s); };
+const f = (x, n = 4) => x === null || x === undefined || !Number.isFinite(x) ? '–' : (x !== 0 && Math.abs(x) < 1e-4) ? x.toExponential(2).replace('e-', ' × 10⁻').replace(/⁻(\d+)$/, (_, d) => '⁻' + [...d].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')) : x.toLocaleString('en-US', {maximumSignificantDigits: n});
+const KINDS = [['Sand, round',2.65,1],['Sand grain',2.65,.85],['Light grit',1.3,1],['Light particle',1.05,1],['My own values',null,null]];
+const TYPES = [
+ {name: 'Type 1', sub: 'Discrete', use: 'Sand, grit and other particles that settle alone in dilute water, without changing size or shape.',
+  eq: ['v² = (4/3) · g · (ρ<sub>p</sub> − ρ) · d / (C<sub>D</sub> · ρ), and Re = φ · v · ρ · d / μ.','C<sub>D</sub> = 24/Re when Re is below 1. Up to 10,000 it is 24/Re + 3/√Re + 0.34. Above that it is 0.4.','C<sub>D</sub> depends on Re and Re depends on v, so the page repeats the calculation until v stops changing.','Column test: particles faster than v₀ are all removed. Slower ones are removed in the ratio v / v₀.'],
+  fields: [['T','Water temperature','°C'],['kind','Particle',''],['d','Diameter','mm'],['sg','Specific gravity',''],['phi','Shape factor φ','']]},
+ {name: 'Type 2', sub: 'Flocculent', use: 'Floc that sticks together and grows as it falls, for example after coagulation. No formula gives its velocity, so it is measured in a settling column.',
+  eq: ['Removal in each sample = (1 − C / C₀) × 100.','Points of equal removal are joined to make iso-removal lines, like contour lines on a map.','Overall removal = X₀ + Σ ΔX · h / H, where X₀ is the removal at the basin bottom and h is the mean depth between two lines.','The design settling velocity is v₀ = H / t.'],
+  fields: [['C0','Starting concentration','mg/L'],['H','Basin depth, H','m'],['t','Detention time, t','min'],['want','Removal you want','%']]},
+ {name: 'Type 3', sub: 'Hindered (zone)', use: 'Concentrated suspensions, above about 1000 mg/L, such as activated sludge in a secondary clarifier. The particles settle together as a blanket.',
+  eq: ['Solids flux by settling: G = X · v.','Limiting flux: the smallest value of G · X<sub>u</sub> / (X<sub>u</sub> − X) for concentrations from X₀ to X<sub>u</sub>. On the graph it is where the line from X<sub>u</sub> just touches the flux curve.','Area for thickening = Q · X₀ / G<sub>L</sub>. Area for clarification = Q / v at X₀. The larger one is used.'],
+  fields: [['Q','Flow','m³/d'],['X0','Solids entering, X₀','mg/L'],['Xu','Underflow, Xᵤ','mg/L']]},
+ {name: 'Type 4', sub: 'Compression', use: 'The bottom of clarifiers and sludge thickeners, where particles rest on each other and the sludge settles only as water is squeezed out.',
+  eq: ['Height in compression: H − H<sub>∞</sub> = (H₂ − H<sub>∞</sub>) · e<sup>−i(t − t₂)</sup>, so the velocity is i · (H − H<sub>∞</sub>).','Height for the wanted underflow: H<sub>u</sub> = C₀ · H₀ / C<sub>u</sub>. The tangent at t₂ reaches H<sub>u</sub> at time t<sub>u</sub>.','Area for thickening = Q · t<sub>u</sub> / H₀. Area for clarification = Q · (H₀ − H<sub>u</sub>) / (H₀ · v).','If no final height is given, it is estimated from three points on the curve.'],
+  fields: [['C0','Starting concentration','mg/L'],['H0','Starting height, H₀','m'],['Cu','Underflow, Cᵤ','mg/L'],['Q','Flow','m³/d'],['Hf','Final height, H∞','m','estimated'],['tz','Straight part ends','min','3rd reading'],['tc','Compression starts','min','automatic']]}];
+const COLF = [['Z','Column depth','m'],['c0','Starting concentration','mg/L'],['v0','Tank loading rate, v₀','m³/m²·d'],['Q','Flow','m³/d'],['want','Removal you want','%']];
+const TANKF = [['Q','Total flow','m³/d'],['OR','Overflow rate','m³/m²·d'],['Ht','Tank depth','m'],['LW','Length ÷ width',''],['n','Number of tanks',''],['weir','Weir loading limit','m³/m·h']];
+const r = (a, b) => a.map((x, i) => [x, b[i]]);
+const EX = [
+ [{T:15,kind:'Sand grain',d:.08,sg:2.65,phi:.85,Z:2,c0:400,v0:30,Q:5000,want:70,rows:r([20,40,60,90,120,180,300,480],[340,288,236,172,124,72,32,12])},
+  {T:25,kind:'My own values',d:16,sg:2.6,phi:1,Z:1.5,c0:250,v0:45,Q:8000,want:60,rows:r([15,30,45,60,90,150,240],[215,170,132,105,68,35,15])},
+  {T:20,kind:'Sand, round',d:.5,sg:2.65,phi:1,Z:1.8,c0:300,v0:25,Q:1000,want:80,rows:r([60,80,100,130,200,240,420],[189,180,168,156,111,78,27])}],
+ [{"C0":320,"H":2.5,"t":80,"want":65,"depths":[0.5,1.0,1.5,2.0,2.5],"times":[20,40,60,80,100,120],"C":[[224,137,79,44,24,13],[258,189,133,92,63,42],[272,214,164,124,93,69],[281,230,185,147,117,92],[286,242,201,166,136,111]],"Q":9000,"OR":24,"Ht":3,"LW":3,"n":2,"weir":6},
+  {"C0":180,"H":2.2,"t":50,"want":90,"depths":[0.5,1.0,1.5,2.0,2.5],"times":[15,30,45,60,90],"C":[[122,79,50,31,14],[143,110,84,63,35],[151,124,102,83,54],[156,133,113,96,69],[160,139,121,106,80]],"Q":40000,"OR":18,"Ht":3.2,"LW":4,"n":4,"weir":6},
+  {"C0":250,"H":3,"t":105,"want":70,"depths":[0.5,1.0,1.5,2.0,2.5,3.0],"times":[30,60,90,120,150,180],"C":[[133,83,50,38,30,23],[180,125,93,65,55,43],[203,150,118,93,70,58],[213,168,135,110,90,70],[220,180,145,123,103,80],[225,188,155,133,113,95]],"Q":15000,"OR":20,"Ht":3.5,"LW":4,"n":2,"weir":6}],
+ [{"Q":12000,"X0":1800,"Xu":8000,"rows":[[1000,4.1],[2000,2.4],[3000,1.35],[4000,0.8],[5000,0.47],[6000,0.28],[8000,0.12],[10000,0.06]]},
+  {"Q":20000,"X0":3500,"Xu":11000,"rows":[[1500,1.9],[2500,1],[3500,0.52],[4500,0.27],[6000,0.11],[8000,0.045],[10000,0.025],[12000,0.015]]},
+  {"Q":8000,"X0":3000,"Xu":10000,"rows":[[1400,3],[2200,1.85],[3000,1.21],[3700,0.76],[4500,0.45],[5200,0.28],[6500,0.13],[8200,0.089]]}],
+ [{"C0":4000,"H0":1,"Hf":"","Cu":16000,"Q":2500,"rows":[[5,0.92],[10,0.835],[15,0.755],[20,0.67],[25,0.59],[30,0.515],[40,0.415],[50,0.35],[60,0.3],[75,0.255],[90,0.225]],"tz":"","tc":""},
+  {"C0":2500,"H0":0.9,"Hf":0.1,"Cu":6000,"Q":6000,"rows":[[4,0.8],[8,0.7],[12,0.6],[16,0.505],[20,0.42],[25,0.335],[30,0.28],[40,0.21],[50,0.17],[60,0.145],[75,0.125]],"tz":"","tc":""},
+  {"C0":3000,"H0":0.75,"Hf":"","Cu":12000,"Q":3800,"rows":[[5,0.64],[10,0.555],[15,0.48],[20,0.41],[25,0.35],[30,0.305],[40,0.24],[50,0.2],[60,0.165],[70,0.14],[80,0.12]],"tz":"","tc":""}]];
+const BOOKS = ['Peavy, Examples 4‑1 and 4‑2.','Peavy, Examples 4‑3 and 4‑4.','Peavy, Example 5‑7.','Metcalf & Eddy, Example 5‑8. Heights read from the printed graph.'];
+const clone = x => JSON.parse(JSON.stringify(x));
+let st = {tab: 0, src: [0,0,0,0], d: EX.map(e => clone(e[0]))}, past = [], R = [];
+const now = () => st.d[st.tab];
+const sub = s => String(s).replace(/H∞/g, 'H<sub>∞</sub>').replace(/[₀₂ᵤₚ]/g, c => `<sub>${{'₀':0,'₂':2,'ᵤ':'u','ₚ':'p'}[c]}</sub>`);
+const subT = s => String(s).replace(/[₀₂ᵤ]/g, c => `<tspan dy="4" font-size="11">${{'₀':0,'₂':2,'ᵤ':'u'}[c]}</tspan><tspan dy="-4">\u200b</tspan>`);
+const N = o => { const q = {}; for (const k in o) if (typeof o[k] !== 'object' && k !== 'kind') q[k] = num(o[k]); return q; };
+const rowsOf = a => a.filter(x => x.some(c => String(c ?? '').trim() !== '')).map(x => x.map(num));
+
+// ---------- graph ----------
+const plots = {};
+function plot(id, o) { plots[id] = o; draw(id); }
+const nice = (a, b, n) => { const raw = (b-a)/n, p = 10**Math.floor(Math.log10(raw)), s = [1,2,2.5,5,10].map(k => k*p).find(k => k >= raw), t = []; for (let v = Math.ceil(a/s-1e-9)*s; v <= b+s*1e-9; v += s) t.push(+v.toPrecision(12)); return t; };
+function draw(id) {
+  const svg = $(id), o = plots[id]; if (!svg || !o) return;
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 360, m = {l: 58, r: o.r || 28, t: 14, b: 50};
+  const sc = (v, [a, b], log) => log ? Math.log(v/a)/Math.log(b/a) : (v-a)/(b-a);
+  const X = v => m.l + w*sc(v, o.x, o.log), Y = v => m.t + h*(o.down ? sc(v, o.y, o.log) : 1-sc(v, o.y, o.log));
+  const ticks = (rg, n) => { if (!o.log) return nice(...rg, n); const t = []; for (let e = Math.ceil(Math.log10(rg[0])-1e-9); e <= Math.log10(rg[1])+1e-9; e++) t.push(10**e); return t; };
+  const lab = v => v >= 1e-3 && v < 1e6 ? v.toLocaleString('en-US', {maximumSignificantDigits: 6}) : v;
+  m.l = Math.max(...ticks(o.y, 5).map(t => String(lab(t)).length))*8+30;
+  const w = W-m.l-m.r, h = H-m.t-m.b;
+  let s = `<defs><clipPath id="${id}-c"><rect x="${m.l}" y="${m.t-2}" width="${w+2}" height="${h+4}"/></clipPath></defs>`;
+  for (const t of ticks(o.y, 5)) s += `<path d="M${m.l} ${Y(t)}H${m.l+w}" stroke="var(--line)"/><text class="t" x="${m.l-8}" y="${Y(t)+5}" text-anchor="end">${lab(t)}</text>`;
+  for (const t of ticks(o.x, Math.max(4, Math.min(8, w/80|0)))) s += `<path d="M${X(t)} ${m.t+h}v5" stroke="var(--soft)"/><text class="t" x="${X(t)}" y="${m.t+h+20}" text-anchor="middle">${lab(t)}</text>`;
+  s += `<path d="M${m.l} ${m.t}V${m.t+h}H${m.l+w}" fill="none" stroke="var(--soft)"/><text x="${m.l+w/2}" y="${H-6}" text-anchor="middle">${o.xl}</text><text transform="translate(14 ${m.t+h/2}) rotate(-90)" text-anchor="middle">${o.yl}</text><g clip-path="url(#${id}-c)">`;
+  const path = p => p.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('');
+  for (const a of o.areas || []) s += `<path d="${path(a.p)}Z" fill="${a.c}"/>`;
+  for (const l of o.lines) if (l.p.length > 1) s += `<path d="${path(l.p)}" fill="none" stroke="${l.c}" stroke-width="${l.w || 2}" stroke-linejoin="round" ${l.dash ? `stroke-dasharray="${l.dash}"` : ''}/>`;
+  s += '</g>'; const hits = [];
+  for (const l of o.lines) if (l.tip) for (const q of l.p) hits.push([X(q[0]), Y(q[1]), l.tip(q)]);
+  for (const d of o.dots || []) for (const q of d.p) { const x = X(q[0]), y = Y(q[1]); if (x < m.l-3 || x > m.l+w+3 || y < m.t-3 || y > m.t+h+3) continue; s += `<circle cx="${x}" cy="${y}" r="${d.r || 4.5}" fill="${d.c}" stroke="var(--bg)" stroke-width="2"/>`; if (d.tip) hits.push([x, y, d.tip(q)]); }
+  for (const q of o.text || []) { const t = {...q}, tw = String(t.s).length*(t.b ? 7.6 : 7.1); if (t.a !== 'end' && !o.r && X(t.x)+(t.dx || 0)+tw > W) { t.a = 'end'; t.dx = -(t.dx || 0); } let x = X(t.x)+(t.dx || 0), y = Y(t.y)+(t.dy || 0); if (x < m.l-2 || x > W || y < m.t-6 || y > m.t+h+8) continue; s += `<text x="${x}" y="${y}" text-anchor="${t.a || 'start'}" ${t.b ? 'font-weight="600"' : ''} style="paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">${subT(t.s)}</text>`; }
+  s += `<circle id="${id}-h" r="7" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>`;
+  svg.innerHTML = s; svg._hits = hits.filter(q => q[0] >= m.l-1 && q[0] <= m.l+w+1 && q[1] >= m.t-1 && q[1] <= m.t+h+1);
+}
+const plotBox = (id, title, note) => `<div class="plot"><h3>${title}</h3><p>${sub(note)}</p><svg id="${id}" role="img" aria-label="${title || 'Settling velocity against particle diameter'}"></svg><div class="tip"></div></div>`;
+const hover = e => { const svg = e.target.closest?.('.plot svg'); document.querySelectorAll('.tip').forEach(t => { if (!svg || t.parentNode !== svg.parentNode) t.style.display = 'none'; }); document.querySelectorAll('[id$="-h"]').forEach(c => c.setAttribute('visibility','hidden')); if (!svg || !svg._hits?.length) return;
+  const b = svg.getBoundingClientRect(), x = e.clientX-b.left, y = e.clientY-b.top, tip = svg.parentNode.querySelector('.tip'); let best = null, bd = 60*60; for (const q of svg._hits) { const d = (q[0]-x)**2+(q[1]-y)**2; if (d < bd) { bd = d; best = q; } }
+  if (!best) { tip.style.display = 'none'; return; } const c = $(svg.id+'-h'); c.setAttribute('cx', best[0]); c.setAttribute('cy', best[1]); c.setAttribute('visibility','visible');
+  tip.textContent = best[2]; tip.style.display = 'block'; tip.style.left = Math.max(0, Math.min(best[0]+12, b.width-tip.offsetWidth-4))+'px'; tip.style.top = (svg.offsetTop+Math.max(0, best[1]-tip.offsetHeight-10))+'px'; };
+document.addEventListener('pointermove', hover); document.addEventListener('pointerdown', hover);
+
+// ---------- column drawings ----------
+const G = '#f3d288', GD = '#c99b45', WA = '#8fd0da', WB = '#4ea3b3', MUD = '#a87443', MD = '#7a4e28';
+const rnd = s => { let a = s; return () => (a = (a*16807)%2147483647)/2147483647; };
+const glass = (x, y, w, h, inner, id) => `<clipPath id="g${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/></clipPath><g clip-path="url(#g${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff1f"/>${inner}<rect x="${x+w*.1}" y="${y}" width="${w*.09}" height="${h}" fill="#ffffff38"/></g><path d="M${x} ${y-4}V${y+h-9}a9 9 0 0 0 9 9H${x+w-9}a9 9 0 0 0 9-9V${y-4}" fill="none" stroke="#e9f6f8" stroke-width="3" stroke-linecap="round"/>`;
+const tx = (x, y, s, a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" style="fill:#fff">${subT(s)}</text>`;
+const box = (h, s, w = 230) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${WA}"/><stop offset="1" stop-color="${WB}"/></linearGradient></defs>${s}</svg>`;
+function pic1(q) {
+  const u = rnd(77), a = []; let s = `<rect x="30" y="34" width="110" height="250" fill="url(#wg)"/>`;
+  for (let i = 0; i < 300 && a.length < 22; i++) { const x = 44+u()*82, y = 62+u()*196; if (a.every(p => (p[0]-x)**2+(p[1]-y)**2 > 420)) a.push([x, y]); }
+  for (const [x, y] of a) s += `<path d="M${x} ${y-24}V${y-5}" stroke="#ffffff80" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="${G}"/><path d="M${x-3.5} ${y+3.5}a5 5 0 0 0 8.5-3.5" fill="none" stroke="${GD}" stroke-width="2"/>`;
+  s += `<path d="M28 285v-10q30-9 56-7t58 6v11z" fill="${G}"/>`;
+  const t = q.v ? 1/q.v : 0, ts = !q.v ? '–' : t < 100 ? f(t,3)+' s' : t < 6000 ? f(t/60,3)+' min' : f(t/3600,3)+' h';
+  return box(296, glass(30, 16, 110, 269, s, 1) + `<path d="M160 40V282M154 40h12M154 282h12" stroke="#fff" stroke-width="2"/>` + tx(172,156,'1 metre') + tx(172,175,'in '+ts), 262);
+}
+function pic2(q, d) {
+  const u = rnd(41); let s = `<rect x="30" y="34" width="110" height="250" fill="url(#wg)"/>`; const a = [];
+  for (let i = 0; i < 900 && a.length < 46; i++) { const y = 46+u()*222, k = 2.4+9*((y-40)/230)**1.4, x = 34+k+u()*(102-2*k); if (a.every(p => Math.hypot(p[0]-x, p[1]-y) > p[2]+k+4)) a.push([x, y, k]); }
+  for (const [x, y, k] of a) { s += `<g fill="${G}">`; for (let j = 0; j < 5; j++) { const t = j*1.257+x; s += `<circle cx="${(x+Math.cos(t)*k*.55).toFixed(1)}" cy="${(y+Math.sin(t)*k*.5).toFixed(1)}" r="${(k*.6).toFixed(1)}"/>`; } s += '</g>'; }
+  return box(296, glass(30, 16, 110, 269, s, 2) + `<path d="M160 40V282M154 40h12M154 282h12" stroke="#fff" stroke-width="2"/>` + tx(172,156,f(num(d.H),3)+' m') + tx(172,175,'in '+f(num(d.t),3)+' min'), 262);
+}
+function pic3(q, d) {
+  const u = rnd(9), X0 = num(d.X0), Xu = num(d.Xu); let s = `<rect x="14" y="34" width="96" height="250" fill="url(#wg)"/><rect x="14" y="110" width="96" height="110" fill="${GD}"/><rect x="14" y="220" width="96" height="66" fill="${MD}"/>`;
+  for (let i = 0; i < 90; i++) s += `<circle cx="${(16+u()*92).toFixed(1)}" cy="${(114+u()*102).toFixed(1)}" r="2.4" fill="${G}"/>`;
+  for (let i = 0; i < 130; i++) s += `<circle cx="${(16+u()*92).toFixed(1)}" cy="${(222+u()*62).toFixed(1)}" r="2.6" fill="${MUD}"/>`;
+  return box(296, glass(14, 16, 96, 269, s, 3) + tx(122,76,'Clear water') + tx(122,158,'Blanket') + tx(122,177,f(X0)+' mg/L') + tx(122,250,'Underflow') + tx(122,269,f(Xu)+' mg/L'));
+}
+function pic4(q, d) {
+  const H0 = num(d.H0) || 1, k = 210/H0, c = q.err || !q.t2 ? [['Start', H0]] : [['Start', H0],['t₂', q.H2],...(q.stop ? [] : [['tᵤ', q.Hu]]),['Final', q.Hinf]];
+  let s = ''; c.forEach(([n, h], i) => { const x = 8+i*56, y = 250-h*k, z = i/(c.length-1 || 1); s += glass(x, 34, 44, 216, `<rect x="${x}" y="40" width="44" height="210" fill="url(#wg)"/><rect x="${x}" y="${y}" width="44" height="${h*k}" fill="${[GD,MUD,'#91602f',MD][Math.round(z*3)]}"/>`, '4'+i) + tx(x+22,272,n === 'tᵤ' ? 'At Cᵤ' : n === 't₂' ? 'At t₂' : n,'middle') + tx(x+22,290,f(h,3)+' m','middle'); });
+  return box(298, tx(8,20,'Sludge height, to scale') + s);
+}
+
+// ---------- results, graphs and working for each type ----------
+const dl = a => `<dl>${a.map(([k, v]) => `<div><dt>${sub(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const big = a => `<div class="big">${a.map(([k, v, u]) => `<div><span>${sub(k)}</span><b>${v}</b><small>${u}</small></div>`).join('')}</div>`;
+const tab = (h, rows, on = -1) => `<div class="scroll"><table class="num"><thead><tr>${h.map((x, i) => `<th${i ? '' : ' class="l"'}>${sub(x)}</th>`).join('')}</tr></thead><tbody>${rows.map((q, i) => `<tr${i === on ? ' class="on"' : ''}>${q.map((x, j) => `<td${j ? '' : ' class="l"'}>${j ? x : sub(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const orWhy = (v, why, u) => v ? f(v)+' '+u : why || '–';
+const put = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+let report = [];
+const show = (b, l, err, warn) => { report = err ? [] : [...b.map(x => [x[0], x[1]+' '+x[2]]), ...l]; $('ans').innerHTML = err ? '' : big(b)+dl(l); $('msg').textContent = err || warn || ''; };
+const blank = ids => ids.forEach(i => { delete plots[i]; put(i, ''); if ($(i)) $(i)._hits = []; });
+const RUN = [
+ () => { const d = now(), n = N(d), p = S.particle(n);
+  show([['Settling velocity', f(p.v*1000), 'mm/s'],['Reynolds number', f(p.Re), '']], [['Velocity in m/h', f(p.v*3600)+' m/h'],['As an overflow rate', f(p.v*86400)+' m³/m²·d'],['Flow condition', p.flow],['Drag coefficient', f(p.CD)],['Stokes velocity (first guess)', f(p.vs*1000)+' mm/s'],['Water density', f(p.rho)+' kg/m³'],['Water viscosity', f(p.mu*1000)+' × 10⁻³ N·s/m²']], p.err);
+  $('pic').innerHTML = pic1(p);
+  if (p.err) { blank(['p1']); put('work', ''); } else {
+   const sgs = [2.65,1.3,1.05], lines = [], text = [], x = [.01,100], y = [.001,1e4], Re = (a, b) => Array.from({length: 40}, (_, i) => a*(b/a)**(i/39));
+   for (const sg of sgs) { const o = {rho: p.rho, mu: p.mu, sg, phi: n.phi}; for (const [a, b] of [[1e-7,.99999],[1,1e4],[10001,1e7]]) lines.push({p: Re(a, b).map(q => S.linePoint(q, o)), c: 'var(--water)', tip: q => `Specific gravity ${sg}\n${f(q[0],3)} mm: ${f(q[1],3)} mm/s`}); const e = Array.from({length: 400}, (_, i) => S.linePoint(10**(3+i*.012), o)).find(q => q[0] >= 100); text.push({x: 100, y: e[1], dx: 7, dy: 5, s: 'SG '+sg}); }
+   for (const [q, s] of [[1,'Re = 1'],[1e4,'Re = 10,000']]) { const v = D => q*p.mu/(n.phi*p.rho*D/1000)*1000; lines.push({p: [[.01, v(.01)],[100, v(100)]], c: 'var(--mud)', w: 1.5, dash: '6 5'}); }
+   const v1 = D => p.mu/(n.phi*p.rho*D/1000)*1000; text.push({x: 6, y: v1(6), dx: 0, dy: -8, s: 'Re = 1'},{x: 7, y: 1e4*v1(7), dx: 8, dy: -4, s: 'Re = 10,000', a: 'start'});
+   text.push({x: n.d, y: p.v*1000, dx: n.d < .15 ? 12 : -12, dy: n.d < .15 ? 22 : -10, a: n.d < .15 ? 'start' : 'end', s: 'Your particle', b: 1});
+   plot('p1', {x, y, log: 1, r: 64, xl: 'Particle diameter, mm', yl: 'Settling velocity, mm/s', lines, text, dots: [{p: [[n.d, p.v*1000]], c: 'var(--hot)', r: 7, tip: q => `Your particle\n${f(q[0])} mm: ${f(q[1])} mm/s`}]});
+   const rr = p.rounds.filter((q, i, a) => !i || Math.abs(q.v-a[i-1].v) > 1e-4*q.v);
+   put('work', p.flow === 'Laminar' ? tab(['Step','Value'], [['Stokes velocity, g(ρₚ − ρ)d² / 18μ', f(p.vs*1000)+' mm/s'],['Re at that velocity', f(p.rounds[0].Re)+', below 1, so the flow is laminar'],['Velocity with the shape factor, φ · v', f(p.v*1000)+' mm/s']]) : tab(['Round','Velocity, mm/s','Re','C<sub>D</sub>'], [...rr.map((q, i) => [i ? i+1 : '1 (Stokes)', f(q.v*1000), f(q.Re), f(q.CD)]), ['Final', f(p.v*1000), f(p.Re), f(p.CD)]], rr.length)); }
+  const c = S.column({Z: n.Z, C0: n.c0, v0: n.v0, Q: n.Q, want: n.want, rows: rowsOf(d.rows)});
+  const L = c.err ? [] : [['Overall removal', c.R === null ? 'Outside test' : f(c.R)+' %'],['Fraction slower than v₀, X₀', f(c.X0)],['Tank area at this loading rate', f(c.area)+' m²'],[`Loading rate for ${f(n.want)} % removal`, orWhy(c.vWant, c.why, 'm³/m²·d')],['Tank area for that removal', c.vWant ? f(n.Q/c.vWant)+' m²' : '–']];
+  put('cans', dl(L)); $('cmsg').textContent = c.err || c.warn || ''; report.push(...L);
+  if (c.err) blank(['p2','p3']); else {
+   const q = c.p, e = c.X0 === null ? null : [...q.filter(a => a[0] < n.v0), [n.v0, c.X0]];
+   plot('p2', {x: [0, c.vmax], y: [0,1], xl: 'Settling velocity, m/d', yl: 'Fraction slower', areas: e ? [{p: [...e, [0, c.X0]], c: 'var(--wash)'}] : [], lines: [{p: q, c: 'var(--water)', w: 2.5}, ...(e ? [{p: [[n.v0,0],[n.v0,c.X0],[0,c.X0]], c: 'var(--hot)', dash: '6 4'}] : [])], dots: [{p: q.slice(1), c: 'var(--water)', tip: a => `${f(a[1]*100,3)} % settle slower than\n${f(a[0],3)} m/d`}, ...(e ? [{p: [[n.v0,c.X0]], c: 'var(--hot)', r: 6, tip: () => `v₀ = ${f(n.v0)} m/d\nX₀ = ${f(c.X0)}`}] : [])], text: e ? [{x: n.v0, y: c.X0/2, dx: 8, dy: 5, s: 'v₀ = '+f(n.v0), b: 1}] : []});
+   const cv = Array.from({length: 60}, (_, i) => c.vmax*(i+1)/60).map(v => [v, c.removal(v)]);
+   plot('p3', {x: [0, c.vmax], y: [0,100], xl: 'Loading rate, m³/m²·d', yl: 'Overall removal, %', lines: [{p: [[0,100],...cv], c: 'var(--water)', w: 2.5, tip: a => `${f(a[0],3)} m³/m²·d\n${f(a[1],3)} % removed`}, ...(c.vWant ? [{p: [[0,n.want],[c.vWant,n.want],[c.vWant,0]], c: 'var(--mud)', dash: '3 4', w: 1.5}] : [])], dots: c.R === null ? [] : [{p: [[n.v0,c.R]], c: 'var(--hot)', r: 6, tip: a => `Your tank\n${f(a[0])} m³/m²·d: ${f(a[1])} %`}], text: [...(c.R === null ? [] : [{x: n.v0, y: c.R, dx: 10, dy: -8, s: f(c.R,3)+' %', b: 1}]), ...(c.vWant ? [{x: c.vWant, y: 0, dx: 7, dy: -10, s: `${f(c.vWant,3)} for ${f(n.want,3)} %`}] : [])]}); }
+ },
+ () => { const d = now(), n = N(d), q = S.floc({C0: n.C0, H: n.H, t: n.t, want: n.want, depths: d.depths.map(num), times: d.times.map(num), C: d.C.map(a => a.map(num))});
+  show([['Overall removal', q.total === null ? 'Outside test' : f(q.total), q.total === null ? '' : '%'],['Settling velocity, H / t', f(q.v0), 'm/h']], [['As an overflow rate', f(q.v0*24)+' m³/m²·d'],['Removed at the bottom, X₀', f(q.X0)+' %'],[`Detention time for ${f(n.want)} % removal`, orWhy(q.tWant, q.why, 'min')],['Overflow rate for that removal', q.orWant ? f(q.orWant)+' m³/m²·d' : '–']], q.err, q.warn);
+  $('pic').innerHTML = pic2(q, d);
+  if (q.err) { blank(['p1','p2']); put('work', ''); } else {
+   const D = d.depths.map(num), T = d.times.map(num), tm = T[T.length-1], dm = D[D.length-1], text = [], lines = q.lines.map(l => { const at = l.t.map((x, i) => [x, D[i]]).filter(b => b[0] !== null);
+    for (const x of [...T, n.t]) { const z = x <= tm ? q.depthAt(l.L, x) : null; if (z !== null && !at.some(b => Math.abs(b[0]-x) < 1e-6*tm)) at.push([x, z]); }
+    const p = [[0,0], ...at.sort((b, c) => b[0]-c[0])]; const e = p[p.length-1]; if (p.length > 1) text.push(e[1] > dm*(1-1e-6) ? {x: e[0], y: dm, dy: -6, dx: 3, s: l.L+'%'} : {x: tm, y: e[1], dx: 5, dy: 5, s: l.L+'%'}); return {p, c: 'var(--water)', w: l.L%50 ? 1.6 : 3, tip: a => `${l.L} % removed\n${f(a[1],3)} m deep at ${f(a[0],3)} min`}; });
+   if (q.X0 !== null) lines.push({p: [[n.t,0],[n.t,n.H]], c: 'var(--hot)', dash: '6 4'});
+   lines.push({p: [[0,n.H],[tm,n.H]], c: 'var(--mud)', w: 1.5, dash: '3 4'});
+   plot('p1', {x: [0,tm], y: [0,dm], down: 1, r: 44, xl: 'Time, min', yl: 'Depth, m', lines, text, dots: q.X0 === null ? [] : [{p: q.steps.filter(a => a.to < 100).map(a => [n.t, a.h, a.to]), c: 'var(--hot)', r: 5.5, tip: a => `${a[2]} % line at ${f(n.t,3)} min\n${f(a[1],3)} m deep`}]});
+   plot('p2', {x: [0,tm], y: [0,100], xl: 'Detention time, min', yl: 'Removal in the basin, %', lines: [{p: q.mean, c: 'var(--water)', w: 2.5}, ...(q.tWant ? [{p: [[0,n.want],[q.tWant,n.want],[q.tWant,0]], c: 'var(--mud)', w: 1.5, dash: '3 4'}] : [])], dots: [{p: q.mean, c: 'var(--water)', tip: a => `${f(a[0])} min\n${f(a[1],3)} % removed`}], text: q.tWant ? [{x: q.tWant, y: 0, dx: 7, dy: -10, s: `${f(q.tWant,3)} min for ${f(n.want,3)} %`, b: 1}] : []});
+   put('work', q.steps.length ? tab(['Removal, %','Depth reached, m','Mean depth, m','Adds, %'], [[`${f(q.X0,3)} at the bottom`, f(n.H), '–', f(q.X0,3)], ...q.steps.map(a => [`${f(a.from,3)} to ${a.to}`, f(a.h,3), f(a.mean,3), f(a.part,3)]), ['Total','','',f(q.total)]], q.steps.length+1) : ''); }
+  const t = S.tank({Q: n.Q, OR: n.OR, H: n.Ht, LW: n.LW, n: n.n, weir: n.weir}), L = t.err ? [] : [['Surface area of each tank', f(t.A)+' m²'],['Width × length', f(t.W,3)+' × '+f(t.L,3)+' m'],['Or diameter, if circular', f(t.D,3)+' m'],['Detention time', f(t.t,3)+' h'],['Horizontal velocity', f(t.vh,3)+' m/h'],['Weir loading if the weir is one width', f(t.weirW,3)+' m³/m·h'],['Weir length needed in each tank', f(t.weirL,3)+' m']];
+  put('cans', dl(L)); $('cmsg').textContent = t.err || ''; report.push(...L);
+ },
+ () => { const d = now(), n = N(d), rows = rowsOf(d.rows), q = S.flux({...n, rows});
+  show([['Settling velocity at X₀', f(q.v0), 'm/h'],['Tank area', f(q.A), 'm²']], [['What decides the area', q.rule],['Area for thickening', f(q.At)+' m²'],['Area for clarification', f(q.Ac)+' m²'],['Limiting solids flux', f(q.GL)+' kg/m²·h'],['Concentration at the limit', f(q.XL)+' mg/L'],['Diameter of one circular tank', f(q.D)+' m'],['Overflow rate', f(q.OR)+' m³/m²·d'],['Underflow velocity', f(q.vu)+' m/h']], q.err, q.warn);
+  $('pic').innerHTML = pic3(q, d);
+  if (q.err) { blank(['p1','p2']); put('work', ''); return; }
+  const c = rows.map(([X, v]) => [X, X*v/1000]), xm = Math.max(n.Xu, c[c.length-1][0])*1.03, ym = Math.max(q.GL, ...c.map(a => a[1]))*1.1;
+  plot('p1', {x: [0,xm], y: [0,ym], xl: 'Solids concentration, mg/L', yl: 'Solids flux, kg/m²·h', lines: [{p: c, c: 'var(--water)', w: 2.5},{p: [[0,q.GL],[n.Xu,0]], c: 'var(--hot)', w: 2}], dots: [{p: c, c: 'var(--water)', tip: a => `${f(a[0])} mg/L\nflux ${f(a[1],3)} kg/m²·h`},{p: [[q.XL,q.GX]], c: 'var(--hot)', r: 6.5, tip: a => `The line touches here\n${f(a[0])} mg/L, flux ${f(a[1],3)}`}], text: [{x: 0, y: q.GL, dx: 8, dy: -10, s: 'Limiting flux '+f(q.GL,3), b: 1},{x: n.Xu, y: 0, dx: -4, dy: -14, a: 'end', s: 'Xᵤ'}]});
+  const lo = n.X0*1.25, hi = Math.max(n.Xu*1.4, c[c.length-1][0]), cv = Array.from({length: 60}, (_, i) => lo+(hi-lo)*i/59).map(U => [U, q.load/q.limit(U).GL]), top = Math.max(q.Ac, q.At, cv[cv.length-1][1])*1.15;
+  plot('p2', {x: [0,hi], y: [0,top], xl: 'Underflow concentration, mg/L', yl: 'Area needed, m²', lines: [{p: cv, c: 'var(--water)', w: 2.5, tip: a => `Underflow ${f(a[0],3)} mg/L\n${f(a[1],3)} m² for thickening`},{p: [[0,q.Ac],[hi,q.Ac]], c: 'var(--mud)', w: 2, dash: '6 4'}], dots: [{p: [[n.Xu,q.At]], c: 'var(--hot)', r: 6.5, tip: a => `Your underflow, ${f(a[0])} mg/L\n${f(a[1])} m² for thickening`}], text: [{x: 0, y: q.Ac, dx: 8, dy: q.Ac/top > .85 ? 20 : -8, s: `Clarification ${f(q.Ac,3)} m²`},{x: n.Xu, y: q.At, dx: -10, dy: -12, a: 'end', s: `Thickening ${f(q.At,3)} m²`, b: 1}]});
+  put('work', tab(['X, mg/L','v, m/h','G = X · v','G · Xᵤ / (Xᵤ − X)'], q.steps.map(a => [f(a.X), f(a.v), f(a.G), f(a.GL)]), q.steps.findIndex(a => a.X === q.XL)));
+ },
+ () => { const d = now(), n = N(d), rows = rowsOf(d.rows), q = S.compress({...n, rows});
+  show([['Zone settling velocity', f(q.vz), 'm/h'],['Tank area', f(q.A), 'm²']], [['What decides the area', q.rule || '–'],['Area for thickening', f(q.At)+' m²'],['Area for clarification', f(q.Ac)+' m²'],['Diameter of one circular tank', f(q.D)+' m'],['Compression starts, t₂', f(q.t2)+' min'],['Velocity when compression starts', f(q.v2)+' m/h'],['Time for the sludge to reach Cᵤ', f(q.tC)+' min'],['Thickest sludge possible', f(q.Cmax)+' mg/L']], q.err, q.warn);
+  $('pic').innerHTML = pic4(q, d);
+  if (q.err) { blank(['p1','p2']); put('work', ''); return; }
+  const tm = rows[rows.length-1][0], cv = Array.from({length: 40}, (_, i) => q.t2+(tm-q.t2)*i/39).map(t => [t, q.curve(t)]), sl = q.i*(q.H2-q.Hinf), te = q.t2+q.H2/sl;
+  plot('p1', {x: [0,tm], y: [0,n.H0*1.05], xl: 'Time, min', yl: 'Sludge height, m', lines: [{p: q.p, c: 'var(--water)', w: 1.5},{p: [[0,q.b1],[-q.b1/q.s1,0]], c: 'var(--mud)', w: 1.5, dash: '6 5'},{p: [[Math.max(0,q.t2-(n.H0-q.H2)/sl),Math.min(n.H0,q.H2+sl*q.t2)],[te,0]], c: 'var(--hot)', w: 1.5, dash: '6 5'},{p: cv, c: 'var(--hot)', w: 2.5},...(q.stop ? [] : [{p: [[0,q.Hu],[q.tu,q.Hu],[q.tu,0]], c: 'var(--soft)', w: 1.5, dash: '3 4'}])], dots: [{p: q.p, c: 'var(--water)', tip: a => `${f(a[0])} min\n${f(a[1])} m`},{p: [[q.t2,q.H2]], c: 'var(--hot)', r: 6.5, tip: a => `Compression starts\n${f(a[0])} min, ${f(a[1])} m`}], text: [{x: q.t2, y: q.H2, dx: 10, dy: -10, s: 'Compression starts', b: 1},...(q.stop ? [] : [{x: q.tu, y: 0, dx: 6, dy: -9, s: 'tᵤ '+f(q.tu,3)},{x: 0, y: q.Hu, dx: 7, dy: -7, s: 'Hᵤ '+f(q.Hu,3)}])]});
+  const cc = q.p.map(([t, H]) => [t, n.C0*n.H0/H]), cy = Math.max(...cc.map(a => a[1]), q.stop ? 0 : n.Cu)*1.08, tr = q.stop ? null : q.timeOf(q.Hu);
+  plot('p2', {x: [0,tm], y: [0,cy], xl: 'Time, min', yl: 'Average concentration, mg/L', lines: [{p: cc, c: 'var(--water)', w: 2.5},...(q.stop ? [] : [{p: [[0,n.Cu],[tr ?? tm,n.Cu],...(tr ? [[tr,0]] : [])], c: 'var(--mud)', w: 1.5, dash: '3 4'}])], dots: [{p: cc, c: 'var(--water)', tip: a => `${f(a[0])} min\n${f(a[1],3)} mg/L`}], text: q.stop ? [] : [{x: 0, y: n.Cu, dx: 8, dy: n.Cu/cy > .9 ? 20 : -8, s: `Wanted: ${f(n.Cu)} mg/L`, b: 1}]});
+  put('work', tab(['Step','Value'], [['Slope of the first straight part', f(q.vz)+' m/h'],['Start of compression, t₂ and H₂', f(q.t2)+' min, '+f(q.H2)+' m'],[Number.isFinite(n.Hf) ? 'Final height, typed' : 'Final height, estimated', f(q.Hinf)+' m'],['Compression constant, i', f(q.i)+' per min'],['Height for the underflow, Hᵤ = C₀H₀ / Cᵤ', f(q.Hu)+' m'],['Time tᵤ', f(q.tu)+' min'],['Solids loading on the tank', f(q.load)+' kg/m²·d']]));
+ }];
+
+// ---------- page ----------
+const field = ([k, name, unit, ph]) => k === 'kind' ? `<label class="wide">Particle<select id="t1-kind" data-k="kind">${KINDS.map(a => `<option>${a[0]}</option>`).join('')}</select></label>` : `<label><span>${sub(name)}${unit ? ` <i>${unit}</i>` : ''}</span><input id="t${st.tab+1}-${k}" data-k="${k}" inputmode="decimal" autocomplete="off" ${ph ? `placeholder="${ph}"` : ''}></label>`;
+const cell = (path, v, name) => `<td><input id="c-${path}" data-c="${path}" inputmode="decimal" autocomplete="off" aria-label="${name}" value="${esc(v ?? '')}"></td>`;
+function table() {
+  const d = now(), e = $('edit'); if (!e) return;
+  if (st.tab === 1) e.innerHTML = `<div class="scroll"><table class="edit"><thead><tr><th>Depth, m</th><th colspan="${d.times.length}">Solids in mg/L. Top row: time, min</th></tr></thead><tbody><tr><td></td>${d.times.map((v, j) => cell('t-'+j, v, 'Time '+(j+1))).join('')}</tr>${d.depths.map((z, i) => `<tr>${cell('d-'+i, z, 'Depth '+(i+1))}${d.times.map((_, j) => cell(`x-${i}-${j}`, d.C[i][j], `Solids, depth ${i+1}, time ${j+1}`)).join('')}</tr>`).join('')}</tbody></table></div><div class="row"><button data-a="addT">Add time</button><button data-a="delT">Remove time</button><button data-a="addD">Add depth</button><button data-a="delD">Remove depth</button></div>`;
+  else { const h = [['Time, min','Solids, mg/L'],,['Solids, mg/L','Velocity, m/h'],['Time, min','Height, m']][st.tab]; e.innerHTML = `<table class="edit"><thead><tr><th>${h[0]}</th><th>${h[1]}</th><th></th></tr></thead><tbody>${d.rows.map((q, i) => `<tr>${cell('r-'+i+'-0', q[0], h[0]+' '+(i+1))}${cell('r-'+i+'-1', q[1], h[1]+' '+(i+1))}<td><button class="x" data-a="del" data-i="${i}" aria-label="Remove reading ${i+1}">×</button></td></tr>`).join('')}</tbody></table><div class="row"><button data-a="add">Add reading</button></div>`; }
+}
+const paste = 'You can paste a block of cells straight from Excel.';
+const SEC = [
+ () => `<section><h2>Your particle on the settling graph</h2>${plotBox('p1','','Solid lines are specific gravities. Dashed lines join points of equal Reynolds number, where the drag formula changes.')}</section>
+ <section><h2>Settling column test</h2><p>For a mix of particle sizes. ${paste}</p><div class="side three"><div class="f">${COLF.map(field).join('')}</div><div id="edit"></div><div><div class="msg" id="cmsg"></div><div id="cans"></div></div></div><div class="two">${plotBox('p2','How fast the particles settle','The shaded part settles slower than v₀, so it is only partly removed.')}${plotBox('p3','Removal at other loading rates','A slower loading rate removes more but needs a larger tank.')}</div></section>`,
+ () => `<section><h2>Column test results</h2><p>${paste}</p><div id="edit" style="margin-top:14px"></div></section>
+ <section><div class="two" style="margin-top:0">${plotBox('p1','Iso-removal lines','Every point on a line has the same removal. Orange dots are the depths used in the working.')}${plotBox('p2','Removal at other detention times','Average removal over the basin depth at each sampling time.')}</div></section>
+ <section><h2>Tank size</h2><div class="two"><div class="f" style="max-width:420px">${TANKF.map(field).join('')}</div><div><div class="msg" id="cmsg"></div><div id="cans"></div></div></div></section>`,
+ () => `<section><div class="side" style="margin-top:0"><div><h2>Settling tests</h2><p style="color:var(--soft);margin:6px 0 14px">One velocity for each concentration, from low to high. ${paste}</p><div id="edit"></div></div>${plotBox('p1','Solids flux curve','The orange line runs from the underflow concentration and just touches the curve. It meets the left axis at the limiting flux. Only concentrations from X₀ upwards count.')}</div></section>
+ <section>${plotBox('p2','Area for other underflow concentrations','Thicker underflow needs more area. The larger of the two areas is used.')}</section>`,
+ () => `<section><div class="side" style="margin-top:0"><div><h2>Batch settling test</h2><p style="color:var(--soft);margin:6px 0 14px">Sludge height at each time after the start. ${paste}</p><div id="edit"></div></div>${plotBox('p1','Sludge height with time','Dashed lines are the first straight part and the tangent where compression starts. The solid orange curve is the compression equation.')}</div></section>
+ <section>${plotBox('p2','How thick the sludge gets','The same solids in a lower blanket: concentration = C₀ · H₀ / height.')}</section>`];
+function build() {
+  const t = TYPES[st.tab];
+  $('nav').innerHTML = TYPES.map((a, i) => `<a href="#type-${i+1}" ${i === st.tab ? 'aria-current="page"' : ''}><b>${a.name}</b><span>${a.sub}</span></a>`).join('');
+  $('form').innerHTML = t.fields.map(field).join('');
+  for (const k in plots) delete plots[k];
+  $('main').innerHTML = SEC[st.tab]() + `<section><div class="two" style="margin-top:0"><div><h2>The working</h2><div id="work" style="margin-top:14px"></div></div><div><h2>The method</h2><p style="margin-top:10px">${t.use}</p><ul class="eq">${t.eq.map(x => `<li>${sub(x)}</li>`).join('')}</ul></div></div></section>`;
+  document.querySelectorAll('.plot h3:empty').forEach(e => e.remove());
+  ro.disconnect(); document.querySelectorAll('.plot svg').forEach(s => ro.observe(s));
+  fill(); table(); run();
+}
+function fill() { const d = now(); document.querySelectorAll('[data-k]').forEach(e => { const v = d[e.dataset.k] ?? ''; if (document.activeElement !== e || e.tagName === 'SELECT') e.value = v; }); }
+function run() {
+  RUN[st.tab]();
+  const s = st.src[st.tab]; $('src').textContent = s === 2 ? 'Loaded: '+BOOKS[st.tab] : s < 2 ? 'Loaded: made-up example numbers.' : '';
+  $('undo').disabled = !past.length;
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
+  window.claude?.hot?.snapshot?.(() => clone(st));
+}
+const ro = new ResizeObserver(es => es.forEach(e => draw(e.target.id)));
+const keep = () => { past.push(JSON.stringify(st)); if (past.length > 60) past.shift(); };
+let editing = null;
+document.addEventListener('focusin', e => { editing = e.target.matches('[data-k],[data-c]') ? JSON.stringify(st) : null; });
+const set = (path, v) => { const d = now(), [a, i, j] = path.split('-'); a === 'r' ? d.rows[i][j] = v : a === 't' ? d.times[i] = v : a === 'd' ? d.depths[i] = v : d.C[i][j] = v; };
+document.addEventListener('input', e => {
+  const k = e.target.dataset?.k, c = e.target.dataset?.c; if (!k && !c) return;
+  if (editing) { past.push(editing); editing = null; }
+  if (c) set(c, e.target.value); else { const d = now(); d[k] = e.target.value;
+    if (k === 'kind') { const q = KINDS.find(a => a[0] === d.kind); if (q[1]) { d.sg = q[1]; d.phi = q[2]; } fill(); }
+    if (k === 'sg' || k === 'phi') { const q = KINDS.find(a => a[1] === num(d.sg) && a[2] === num(d.phi)); d.kind = q ? q[0] : 'My own values'; $('t1-kind').value = d.kind; } }
+  st.src[st.tab] = 3; run();
+});
+document.addEventListener('change', e => { if (e.target.matches('[data-k],[data-c]')) editing = JSON.stringify(st); });
+document.addEventListener('paste', e => {
+  const c = e.target.dataset?.c, s = e.clipboardData?.getData('text') || ''; if (!c || !/[\t\n]/.test(s.trim())) return;
+  e.preventDefault(); keep(); editing = null; st.src[st.tab] = 3;
+  const b = s.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t').map(x => x.trim())), d = now(), [a, i, j] = c.split('-');
+  if (st.tab === 1) { let y = a === 't' ? 0 : +i+1, x = a === 'd' ? 0 : a === 't' ? +i+1 : +j+1; b.forEach((l, p) => l.forEach((v, q) => { const Y = y+p, X = x+q; if (!Y && !X || Y > 12 || X > 12) return; while (d.depths.length < Y) { d.depths.push(''); d.C.push(d.times.map(() => '')); } while (d.times.length < X) { d.times.push(''); d.C.forEach(z => z.push('')); } !Y ? d.times[X-1] = v : !X ? d.depths[Y-1] = v : d.C[Y-1][X-1] = v; })); }
+  else b.forEach((l, p) => l.forEach((v, q) => { const Y = +i+p, X = +j+q; if (X > 1 || Y > 40) return; while (d.rows.length <= Y) d.rows.push(['','']); d.rows[Y][X] = v; }));
+  table(); run();
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('[data-a]')?.dataset; if (!a) return; const d = now(); keep(); st.src[st.tab] = 3;
+  if (a.a === 'add') d.rows.push(['','']); if (a.a === 'del' && d.rows.length > 1) d.rows.splice(+a.i, 1);
+  if (a.a === 'addT') { d.times.push(''); d.C.forEach(x => x.push('')); } if (a.a === 'delT' && d.times.length > 2) { d.times.pop(); d.C.forEach(x => x.pop()); }
+  if (a.a === 'addD') { d.depths.push(''); d.C.push(d.times.map(() => '')); } if (a.a === 'delD' && d.depths.length > 2) { d.depths.pop(); d.C.pop(); }
+  table(); run(); if (a.a === 'add') $('c-r-'+(d.rows.length-1)+'-0').focus();
+});
+const load = i => () => { keep(); st.d[st.tab] = clone(EX[st.tab][i]); st.src[st.tab] = i; fill(); table(); run(); };
+$('ex1').onclick = load(0); $('ex2').onclick = load(1); $('book').onclick = load(2);
+$('clear').onclick = () => { keep(); const d = now(); for (const k in d) if (k !== 'kind' && typeof d[k] !== 'object') d[k] = ''; if (d.kind) d.kind = 'My own values'; if (d.rows) d.rows = Array.from({length: 6}, () => ['','']); else { d.depths = d.depths.map(() => ''); d.times = d.times.map(() => ''); d.C = d.C.map(x => x.map(() => '')); } st.src[st.tab] = 3; fill(); table(); run(); };
+$('undo').onclick = () => { const t = st.tab; st = JSON.parse(past.pop()); if (st.tab !== t) history.replaceState(null, '', '#type-'+(st.tab+1)); build(); };
+$('copy').onclick = async () => { const s = TYPES[st.tab].name+' settling\n'+report.map(a => a.join('\t')).join('\n'), b = $('copy'); try { await navigator.clipboard.writeText(s); b.textContent = 'Copied'; } catch { b.textContent = 'Copy was blocked'; } setTimeout(() => b.textContent = 'Copy results', 1600); };
+const route = () => { const m = location.hash.match(/^#type-([1-4])$/); if (m && +m[1]-1 !== st.tab) { st.tab = +m[1]-1; editing = null; build(); } };
+addEventListener('hashchange', route);
+const good = s => s && s.d?.length === 4 && s.src?.length === 4 && s.d.every((d, i) => d && Object.keys(EX[i][0]).every(k => k in d)) && s.tab >= 0 && s.tab < 4;
+function start(x) {
+  let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (good(x)) st = x; else if (good(s)) st = {...s, tab: 0};
+  const m = location.hash.match(/^#type-([1-4])$/); if (m) st.tab = +m[1]-1;
+  build();
+}
+// textbook comparison, worked out live from the book inputs
+{ const [a, b, c, d] = EX.map(e => e[2]), p = S.particle(a), q = S.column({...a, C0: a.c0}), fl = S.floc(b), t = S.tank({...b, H: b.Ht}), x = S.flux(c), z = S.compress(d);
+  $('checks').tBodies[0].innerHTML = [['Peavy 4-1: velocity of 0.5 mm sand','0.10 m/s',f(p.v,3)+' m/s','The book stops after two rounds of trial and error.'],['Peavy 4-2: column test, removal','72 %',f(q.R,3)+' %','Most of the book velocities fit a 2.0 m column, not the 1.8 m stated.'],['Peavy 4-3: iso-removal lines, removal','63 %',f(fl.total,3)+' %','–'],['Peavy 4-4: area of each tank','375 m²',f(t.A)+' m²','–'],['Peavy 5-7: clarifier area','416.7 m²',f(x.At)+' m²','The book reads the flux from a graph as 2.4.'],['Metcalf & Eddy 5-8: thickener area','165 m²',f(z.At)+' m²','Heights were read from a printed graph.']].map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join(''); }
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
